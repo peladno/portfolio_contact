@@ -33,13 +33,22 @@ export default {
 		// Configure CORS headers to allow requests from your frontend
 		const corsHeaders = {
 			'Access-Control-Allow-Origin': '*', // Or set to your specific portfolio URL for increased security
-			'Access-Control-Allow-Methods': 'POST, OPTIONS',
+			'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
 			'Access-Control-Allow-Headers': 'Content-Type',
 		};
 
 		// Handle CORS preflight requests
 		if (request.method === 'OPTIONS') {
 			return new Response(null, { headers: corsHeaders });
+		}
+
+		const url = new URL(request.url);
+
+		if (url.pathname === '/health' && request.method === 'GET') {
+			return new Response(JSON.stringify({ status: 'ok', timestamp: new Date().toISOString() }), {
+				status: 200,
+				headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+			});
 		}
 
 		if (request.method !== 'POST') {
